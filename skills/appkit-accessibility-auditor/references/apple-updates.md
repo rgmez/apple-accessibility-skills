@@ -21,6 +21,14 @@ Read this reference when auditing AppKit controls, workspace preferences, media,
 - Test live changes for Reduce Motion, Reduce Transparency, Increase Contrast, Differentiate Without Color, and Dark Mode. State must remain understandable without color alone.
 - Keep translucent materials, window resizing, toolbars, sidebars, and menu items legible and keyboard reachable as preferences change.
 
+## Adaptive layouts and release scope
+
+- Resizable windows, sidebars, toolbars, and changing content areas must preserve keyboard navigation, focus order, and VoiceOver reading order.
+- Liquid Glass materials, updated window chrome, and translucent surfaces must remain legible with Reduce Transparency and Increase Contrast enabled.
+- Menu items must remain understandable if images are hidden by default in menu bar contexts.
+- Drag/drop, context menus, Siri/App Intents entry points, and generated actions must expose purpose, value, actions, and feedback without depending on pointer-only gestures, animations, or purely visual state.
+- Feature names, toolbar items, menu items, and action labels should be concrete, predictable, localizable, and aligned with visible text when possible.
+
 ## Release evidence and runtime checks
 
 - Map tested core tasks to Accessibility Nutrition Labels evidence for the applicable platform; a screen audit does not establish app-wide support.
@@ -54,7 +62,8 @@ Tools to consider:
 ## Optional UI automation
 
 - `XCUIVoiceOverService` and `XCUIDevice.voiceOverService` were labeled beta in the consulted documentation. Confirm SDK, platform, and runtime support before using them.
-- If used, enable VoiceOver only for the test, navigate, verify `currentSpeech`, and restore the original VoiceOver state in cleanup even when a test fails. Manual checks remain required.
+- Record the initial VoiceOver state and restore it in cleanup even after failures. Distinguish the service’s speech output from ordinary XCTest taps and manual interaction.
+- If `currentSpeech` returns no speech or an empty string, verify focus and navigate forward and backward before judging the first element. If output stays unavailable, report the test limitation. Do not turn a failed traversal into one missing-label finding per control.
 
 ## Sources
 

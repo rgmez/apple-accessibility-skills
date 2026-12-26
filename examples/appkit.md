@@ -88,7 +88,8 @@ The outline below adds semantics and activation only. It is not a complete keybo
 +    override func accessibilityRole() -> NSAccessibility.Role? { .button }
 +    override func accessibilityLabel() -> String? { "Open details" }
 +    override func accessibilityPerformPress() -> Bool {
-+        onActivate?()
++        guard let onActivate else { return false }
++        onActivate()
 +        return true
 +    }
 
@@ -132,7 +133,7 @@ Audit a view-based NSTableView row for VoiceOver comprehension. Suggest a concis
 ## Manual verification
 Use the relevant checks in [the AppKit checklist](../skills/appkit-accessibility-auditor/checklist.md).
 - With VoiceOver enabled, navigate to Settings and activate it: the purpose is announced and the settings flow opens once.
-- Enable Keyboard navigation in macOS settings. For the partial card patch, verify Space/Return and VoiceOver activation each fire once. Key-view-loop integration and visible focus are pending requirements for the real host; do not report them as solved by this outline.
+- Enable Keyboard navigation in macOS settings. For the partial card patch, verify Space/Return and VoiceOver activation each fire once. Disconnect the handler and verify that `accessibilityPerformPress()` returns false without firing. Key-view-loop integration and visible focus are pending requirements for the real host; do not report them as solved by this outline.
 - Read invoice rows with VoiceOver and change selection with arrow keys: number, due date, amount, and selected state remain discoverable.
 - Use Voice Control and Switch Control to reach changed controls and activate their exposed actions.
 

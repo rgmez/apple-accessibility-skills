@@ -6,6 +6,19 @@ The format is based on Keep a Changelog.
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-26
+
+### Changed
+
+- Rank only demonstrated accessibility defects, scope manual checks to the affected flow, and move adaptive layout details into platform references.
+- Correct the UIKit font fallback and AppKit press result examples. Evaluate SwiftUI hit regions separately from visible frames.
+- Add three behavioral regression scenarios and type-check the example replacements with Xcode.
+
+## [1.7.0] - 2026-11-14
+
+- Updated custom control guidance, platform API verification, input trust boundaries, form recovery, and modal focus checks across all three auditors.
+- Added five behavioral evaluation scenarios and contextual references for reading, media, and optional automation.
+
 ## [1.6.1] - 2026-10-26
 
 ### Changed

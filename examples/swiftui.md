@@ -64,18 +64,17 @@ Audit this row for VoiceOver semantics and reading order. Provide a minimal patc
 
 ### Expected output (summary)
 
-**P1**
-- The custom row has only a tap gesture; expose a standard control with a predictable activation path. The snippet does not establish a core-task blocker, so P0 is not justified.
+**Needs runtime verification**
+- The row uses a tap gesture. Inspect the resolved role and actions, and try activation with VoiceOver and the keyboard. If the row lacks a discoverable activation path, use a standard button. Assign severity from the observed impact.
 
 **Optional cleanup after inspecting announcements**
 - If the decorative symbol introduces unrelated speech, hide it while preserving both text labels. Do not infer a duplicate announcement without checking the resolved element.
 
-**Suggested replacement**
+**Conditional replacement for an inaccessible row**
 ```swift
 Button(action: openPlanDetails) {
     HStack(spacing: 12) {
         Image(systemName: "sparkles")
-            .accessibilityHidden(true)
         VStack(alignment: .leading) {
             Text("Pro Plan")
             Text("Renews monthly")

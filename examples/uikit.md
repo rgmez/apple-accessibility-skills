@@ -94,19 +94,24 @@ Audit for Dynamic Type support and provide a minimal fix using UIFontMetrics.
 
 ### Expected output (summary)
 
-**P1 if no scaling is configured elsewhere**
+**Needs configuration review**
 - The shown fonts are unscaled. Check the complete label configuration before concluding that the screen fails Dynamic Type; apply the patch if no existing scaling path is present.
 
-**Suggested patch**
+**Conditional patch for unscaled custom fonts**
+
+Scale only the custom font. The preferred system font already reflects the content size category.
+
 ```diff
 -titleLabel.font = UIFont(name: "AvenirNext-DemiBold", size: 16)
-+titleLabel.font = UIFontMetrics(forTextStyle: .headline)
-+    .scaledFont(for: UIFont(name: "AvenirNext-DemiBold", size: 16) ?? .preferredFont(forTextStyle: .headline))
++titleLabel.font = UIFont(name: "AvenirNext-DemiBold", size: 16)
++    .map { UIFontMetrics(forTextStyle: .headline).scaledFont(for: $0) }
++    ?? .preferredFont(forTextStyle: .headline)
 +titleLabel.adjustsFontForContentSizeCategory = true
 
 -subtitleLabel.font = UIFont(name: "AvenirNext-Regular", size: 13)
-+subtitleLabel.font = UIFontMetrics(forTextStyle: .subheadline)
-+    .scaledFont(for: UIFont(name: "AvenirNext-Regular", size: 13) ?? .preferredFont(forTextStyle: .subheadline))
++subtitleLabel.font = UIFont(name: "AvenirNext-Regular", size: 13)
++    .map { UIFontMetrics(forTextStyle: .subheadline).scaledFont(for: $0) }
++    ?? .preferredFont(forTextStyle: .subheadline)
 +subtitleLabel.adjustsFontForContentSizeCategory = true
 ```
 
@@ -116,7 +121,7 @@ Audit for Dynamic Type support and provide a minimal fix using UIFontMetrics.
 Use the relevant checks in [the UIKit checklist](../skills/uikit-accessibility-auditor/checklist.md).
 - With VoiceOver enabled, activate Share: it announces “Share” and opens the share flow once.
 - Navigate to the invoice cell: its number, due date, and amount are available. If selection and reuse are part of the real cell implementation, check them separately; the summary patch does not implement those behaviors.
-- At the largest Dynamic Type sizes, verify both custom-font labels grow without clipping essential content.
+- At the largest Dynamic Type sizes, verify both custom-font labels grow without clipping essential content. Repeat with unavailable font names and verify that both system fallbacks render and resize without an exception.
 - Use Voice Control, Switch Control, and Full Keyboard Access to reach and activate changed controls.
 
 Regression risk: grouping hides child elements. Keep independent controls reachable; only add the `.button` trait with `accessibilityTraits.insert(.button)` if the cell actually activates an action, and synchronize selection/disabled traits with its state. These are expected checks, not recorded test results.

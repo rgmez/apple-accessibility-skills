@@ -50,11 +50,7 @@ All skill files must use this order:
 
 ## Output Contract (Mandatory)
 
-Every response must include:
-
-- Findings grouped by priority (`P0`, `P1`, `P2`)
-- Patch-ready changes for confirmed findings only
-- Manual verification checklist references
+Group confirmed findings by priority and omit empty priorities. Use P1 for significant impairment and P2 for lower-impact defects with evidence. Keep unresolved risks and optional suggestions unranked. Include a patch only for a confirmed finding when enough implementation context is available.
 
 If no issue is demonstrated, state that explicitly and provide relevant pending checks without inventing a finding or patch. Separate insufficient context from confirmed defects. P0 requires a demonstrated essential-task blocker.
 
@@ -62,7 +58,7 @@ Each finding must include:
 - location and supporting code/runtime evidence
 - what is wrong
 - why it matters
-- exact fix
+- exact fix or the smallest missing detail needed to produce a safe patch
 
 ## Verification Protocol (Mandatory)
 

@@ -1,8 +1,8 @@
 ---
 name: swiftui-accessibility-auditor
-description: Audits SwiftUI views on iOS, iPadOS, and macOS for VoiceOver, Dynamic Type, keyboard focus, and semantic structure issues. Use when reviewing or fixing SwiftUI accessibility — returns P0/P1/P2 findings with patch-ready fixes and manual verification steps.
+description: Audits SwiftUI views on iOS, iPadOS, and macOS for VoiceOver, Dynamic Type, keyboard focus, and semantic structure issues. Use when reviewing or fixing SwiftUI accessibility.
 metadata:
-  version: "1.7.0"
+  version: "1.8.0"
   supported-runtimes: "cursor, claude, codex, skills.sh"
 ---
 
@@ -105,7 +105,7 @@ Tools to consider:
 - Prefer semantic/system colors. Verify light/dark appearance, Differentiate Without Color, Increase Contrast, and Reduce Transparency while the screen is open. For custom controls also check Show Borders and Reduce Bright Effects using documented platform availability.
 
 ### Touch targets
-- Tap areas should be at least ~44x44 pt where reasonable.
+- For iOS/iPadOS, assess the effective hit area and spacing, not just the visible frame. Apple lists 44×44 pt as the default and 28×28 pt as the minimum in its [accessibility guidance](https://developer.apple.com/design/human-interface-guidelines/accessibility). A smaller-than-default frame alone does not demonstrate a defect.
 - Expand hit areas without changing visual design when needed.
 - For custom tappable containers, pair expanded hit areas with semantic role and activation behavior.
 
@@ -113,68 +113,38 @@ Tools to consider:
 - Avoid aggressive animations.
 - Respect Reduce Motion preferences. Separately check Animated Images and Dim Flashing Lights for relevant content; these preferences are not interchangeable.
 
-### WWDC26 / OS 27 readiness
-- For playback, read [Media playback](references/apple-updates.md#media-playback); verify subtitle selection, system styles, and accessible previews on supported platforms.
-- Resizable windows, iPhone Mirroring, iPad windowing, and toolbar overflow/minimization must preserve readable text, logical focus, and stable VoiceOver order.
-- Liquid Glass materials, scroll edge effects, and translucent backgrounds must remain legible with Reduce Transparency and Increase Contrast enabled.
-- Reorderable containers, swipe actions outside `List`, drag/drop, and gesture-first flows must expose purpose, value, actions, and feedback through assistive technologies.
-- Gate newer APIs by their documented OS/platform availability, not by SDK year; preserve an accessible fallback for earlier deployment targets.
-- Feature names, tabs, menu items, and action labels should be concrete, predictable, localizable, and aligned with visible text when possible.
-- App Intents, Siri, or view annotations should use names and entities that make sense without relying only on visual context.
-
-### Assistive Access and release evaluation (when in scope)
-- When the project supports or requests a tailored cognitive-accessibility experience on iOS/iPadOS 26 or later, review the `AssistiveAccess` scene and `accessibilityAssistiveAccessEnabled` environment value. Preserve essential tasks and familiar, prominent controls; do not prescribe a separate UI for every ordinary audit.
-- For App Store release evaluations, map tested core tasks to the Accessibility Nutrition Labels criteria. Distinguish verified support from gaps; a passing screen audit does not establish app-wide support or authorize publishing declarations.
+### Adaptive layouts, media and release scope
+- For resizable layouts, material changes, menu or gesture alternatives, Assistive Access or release claims, consult [platform checks](references/apple-updates.md#adaptive-layouts-and-release-scope) as applicable. A screen audit cannot establish app-wide support.
+- For playback, read [Media playback](references/apple-updates.md#media-playback) and test subtitle selection, styles and previews.
 
 ### Forms, validation, and modal transitions
 - Verify field purpose remains accessible after entry; inspect native labels before overriding them, and do not rely solely on disappearing placeholder text.
 - Validation errors must identify the affected field and an actionable correction through text and assistive technologies. Preserve entered values; avoid announcing every keystroke or moving focus on every validation update.
 - Prefer native modal presentations. For custom modal overlays, verify that blocked background controls cannot be reached by assistive technologies or keyboard, dismissal is accessible, and focus returns to the invoking control or a logical fallback if it no longer exists.
-- Test keyboard focus and VoiceOver focus separately through submit, validation failure, presentation, and dismissal. See [form and modal sources](references/apple-updates.md#form-and-modal-sources).
+- Check keyboard and VoiceOver focus separately at each relevant transition. See [form and modal sources](references/apple-updates.md#form-and-modal-sources).
 
 ## Output contract
 
-For confirmed findings, include the items below. If no issue is demonstrated, say so without manufacturing a priority or patch; list only relevant pending runtime checks. Missing context or a possible improvement is not a confirmed defect. P0 requires evidence that an essential task is blocked.
-
-Your response must include:
-
-1. Findings grouped by priority: P0 blocks a core task, P1 significantly degrades accessibility, and P2 covers lower-impact improvements. Tie severity to demonstrated user impact.
-2. Patch-ready code snippets for confirmed issues only
-3. A short manual testing checklist
-
-Each finding must include:
-- File/line or the supplied snippet location, plus the code or runtime evidence supporting the finding
-- What is wrong
-- Why it matters (1-2 lines)
-- The exact fix
+- Report confirmed defects in priority order. P0 requires evidence that an essential task is blocked. P1 significantly impairs access. P2 covers minor defects with demonstrated impact. Omit empty priorities.
+- For each finding, give the location, supporting code or observed behavior, user impact and smallest justified fix. Include a patch-ready diff with placement when the supplied code supports one. If implementation details are missing, specify the fix and request only the missing context needed for a safe patch.
+- If nothing is demonstrated, say so. Separate unresolved risks from findings and identify the check that would settle each one. Keep optional suggestions unranked. Do not invent a patch or imply a runtime pass.
 
 ## Verification protocol
 
-Every response must include:
-- concrete manual test steps
-- expected accessibility outcomes
-- a brief regression-risk note
-- include failed submission, error correction, modal isolation, accessible dismissal, and separate keyboard/VoiceOver focus-restoration checks when forms or modals are in scope
-- include Voice Control or Switch Control checks when the finding affects activation, labels, grouping, or custom actions on iOS/iPadOS
-- include VoiceOver Read All, Lines rotor, text selection, and cross-page continuation when reading content is in scope
-- include subtitle selection and style-preview checks when media playback is in scope
+Reference this skill’s [checklist.md](checklist.md) and select only relevant checks. Do not create files in the audited project unless requested.
 
-- Use Accessibility Inspector to inspect the element tree and audit the affected screens when the app can be run. Distinguish structural audit results from actual VoiceOver interaction.
-- For optional VoiceOver automation, read [UI automation](references/apple-updates.md#optional-ui-automation); confirm support and restore the original VoiceOver state even after failure.
-- If a compatible UI test target already exists, consider `XCUIApplication.performAccessibilityAudit(for:_:)` for representative screen states. Confirm availability for the test platform; investigate findings before filtering any false positives.
-- Automated audits do not validate the complete assistive-technology experience. Keep manual checks and report which checks were actually run, which remain pending, and the OS/device used.
+- For forms with validation, test failure, retained input, correction and resubmission.
+- For modals, test background isolation, accessible dismissal and focus restoration, including a missing invoker.
+- On iOS/iPadOS, include Voice Control or Switch Control for activation, labels, grouping or custom actions. Check keyboard navigation on macOS and iPadOS when applicable.
+- For reading flows, test Read All, line navigation, selection and page boundaries where supported.
+- Inspect the tree with Accessibility Inspector when possible. For an existing UI test target, consider `XCUIApplication.performAccessibilityAudit(for:_:)` after checking platform availability. Investigate failures before filtering. Keep structural checks, automated audits and actual VoiceOver interaction distinct.
+- For optional VoiceOver automation, read [UI automation](references/apple-updates.md#optional-ui-automation), confirm support and restore the initial state even after failure.
 
-Validation reference:
-- Read [checklist.md](checklist.md) relative to this skill and include the relevant checks in the response. Do not create or overwrite a checklist in the audited project unless requested.
-
-Expectation:
-- behavior should remain unchanged except accessibility semantics and discoverability.
+End with checks performed and observed results (including OS/device for runtime checks), pending manual steps with expected outcomes, and a brief regression risk.
 
 ## Style rules
 
-- Be concise and practical.
-- Do not invent APIs.
-- Every accessibility modifier must have a reason.
+Keep the report concise. Quote only relevant lines and explain the purpose of each change.
 
 ## Example request
 
@@ -200,4 +170,4 @@ For task-specific APIs, WWDC sessions, and sources, use [Apple guidance by conte
 
 ## Version
 
-1.7.0
+1.8.0

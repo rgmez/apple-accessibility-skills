@@ -22,6 +22,16 @@ Read this reference when auditing SwiftUI controls, preferences, media, or relea
 - `accessibilityPlayAnimatedImages == false` stops animated images from autoplaying. This preference is independent of Reduce Motion.
 - Preserve readable focus, contrast, and semantics when materials, scroll effects, or resizable windows change.
 
+## Adaptive layouts and release scope
+
+- Resizable windows, iPhone Mirroring, iPad windowing, and toolbar overflow/minimization must preserve readable text, logical focus, and stable VoiceOver order.
+- Liquid Glass materials, scroll edge effects, and translucent backgrounds must remain legible with Reduce Transparency and Increase Contrast enabled.
+- Reorderable containers, swipe actions outside `List`, drag/drop, and gesture-first flows must expose purpose, value, actions, and feedback through assistive technologies.
+- Gate newer APIs by their documented OS/platform availability, not by SDK year; preserve an accessible fallback for earlier deployment targets.
+- Feature names, tabs, menu items, and action labels should be concrete, predictable, localizable, and aligned with visible text when possible.
+- App Intents, Siri, or view annotations should use names and entities that make sense without relying only on visual context.
+- When the project supports or requests a tailored cognitive-accessibility experience on iOS/iPadOS 26 or later, review the `AssistiveAccess` scene and `accessibilityAssistiveAccessEnabled` environment value. Preserve essential tasks and familiar, prominent controls; do not prescribe a separate UI for every ordinary audit.
+
 ## Release evidence and runtime checks
 
 - For core reading tasks, verify Accessibility Nutrition Labels evidence on the applicable platform; a screen audit does not establish app-wide support.
@@ -53,7 +63,8 @@ Tools to consider:
 ## Optional UI automation
 
 - `XCUIVoiceOverService` and `XCUIDevice.voiceOverService` were labeled beta in the consulted documentation. Confirm SDK, platform, and runtime support before using them.
-- If used, enable VoiceOver only for the test, navigate, verify `currentSpeech`, and restore the original VoiceOver state in cleanup even when a test fails. Manual checks remain required.
+- Record the initial VoiceOver state and restore it in cleanup even after failures. Distinguish the service’s speech output from ordinary XCTest taps and manual interaction.
+- If `currentSpeech` returns no speech or an empty string, verify focus and navigate forward and backward before judging the first element. If output stays unavailable, report the test limitation. Do not turn a failed traversal into one missing-label finding per control.
 
 ## Sources
 

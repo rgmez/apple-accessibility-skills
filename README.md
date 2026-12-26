@@ -29,7 +29,7 @@ The skills audit core Apple accessibility concerns and newer platform risks:
 - Prioritize user impact over stylistic preferences.
 - Keep fixes minimal and localized.
 - Do not change copy or layout unless accessibility requires it.
-- Return findings by severity (`P0`, `P1`, `P2`).
+- Rank confirmed defects by impact (`P0`, `P1`, `P2`). Separate pending checks and optional suggestions.
 - Always include manual verification steps.
 
 ## Quick Start (30s)
@@ -138,7 +138,7 @@ Run one smoke check:
 Expected output:
 
 - findings grouped by priority
-- patch-ready edits
+- patch-ready edits for confirmed issues when enough code is available
 - clear manual verification steps
 
 ## Repository structure

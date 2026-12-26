@@ -55,8 +55,8 @@ Use VoiceOver, Dynamic Type, and keyboard navigation where applicable.
 - [ ] System or semantic colors are preferred where possible
 - [ ] Custom controls respond to Show Borders and Reduce Bright Effects where supported
 
-## Touch Targets (iOS)
-- [ ] Tappable elements are at least ~44x44 pt
+## Touch Targets (iOS / iPadOS)
+- [ ] Check actual hit regions and spacing, including adjacent targets. Distinguish the 44×44 pt default from the 28×28 pt minimum.
 - [ ] Hit areas are expanded without changing visual layout when needed
 - [ ] Custom tappable containers remain activatable with VoiceOver
 

@@ -29,6 +29,16 @@ Session sources checked: 2026-10-26. Use the linked Apple material as evidence f
 - For animation and flashing preferences, use only platform APIs available to the deployment target and verify their runtime behavior. Do not invent exact symbol names from preference descriptions.
 - Resizable iPhone and iPad layouts, mirrored screens, and changing bars must preserve Dynamic Type, focus order, and VoiceOver order.
 
+## Adaptive layouts and release scope
+
+- Resizable iPhone apps, iPhone Mirroring, and iPad windowing must preserve Dynamic Type, focus order, VoiceOver order, and Full Keyboard Access.
+- Avoid accessibility or layout decisions that depend on `UIScreen.main`, fixed screen bounds, user interface idiom, or interface orientation; prefer scene, trait, and view-size context.
+- Tab/sidebar changes, prominent tabs, navigation bar minimization, and menu image visibility must not hide important actions from assistive technologies.
+- Liquid Glass materials, scroll edge effects, and translucent surfaces must remain legible with Reduce Transparency and Increase Contrast enabled.
+- Drag/drop, context menus, Siri/App Intents entry points, and generated actions must expose purpose, value, actions, and feedback without depending on touch-only gestures, animations, or purely visual state.
+- Feature names, tabs, menu items, and action labels should be concrete, predictable, localizable, and aligned with visible text when possible.
+- If the app is intended to support Assistive Access, verify its essential tasks and tailored experience on iOS/iPadOS. Review the supported integration for its deployment target; the SwiftUI `AssistiveAccess` scene introduced in iOS/iPadOS 26 is not a UIKit API.
+
 ## Release evidence and runtime checks
 
 - Map tested core tasks to Accessibility Nutrition Labels evidence on iOS or iPadOS; a passing screen audit does not establish app-wide support.
@@ -65,7 +75,8 @@ Tools to consider:
 ## Optional UI automation
 
 - `XCUIVoiceOverService` and `XCUIDevice.voiceOverService` were labeled beta in the consulted documentation. Confirm SDK, platform, and runtime support before using them.
-- If used, enable VoiceOver only for the test, navigate, verify `currentSpeech`, and restore the original VoiceOver state in cleanup even when a test fails. Manual checks remain required.
+- Record the initial VoiceOver state and restore it in cleanup even after failures. Distinguish the service’s speech output from ordinary XCTest taps and manual interaction.
+- If `currentSpeech` returns no speech or an empty string, verify focus and navigate forward and backward before judging the first element. If output stays unavailable, report the test limitation. Do not turn a failed traversal into one missing-label finding per control.
 
 ## Sources
 

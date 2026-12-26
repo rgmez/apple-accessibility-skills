@@ -39,3 +39,10 @@ jobs:
 
       - name: Test skill validator
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
+
+  swift-examples:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Type-check Swift examples for macOS and iOS Simulator
+        run: python3 scripts/check_swift_examples.py
